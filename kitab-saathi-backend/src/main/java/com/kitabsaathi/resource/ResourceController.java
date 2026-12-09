@@ -39,5 +39,11 @@ public class ResourceController {
         return get(id);
     }
 
+    @PutMapping("/{id}") public Map<String,Object> update(@PathVariable long id,@Valid @RequestBody ResourceInput body,HttpServletRequest request){
+        CurrentUser user=sessions.require(AuthController.token(request));
+        int changed=jdbc.update("UPDATE resources SET title=?,category=?,subject=?,course=?,language=?,item_condition=?,quantity=available_quantity+?,description=?,image_url=?,location=?,donor_note=? WHERE id=? AND donor_user_id=? AND status<>'ARCHIVED'",body.title().trim(),body.category(),body.subject(),body.course(),body.language(),body.itemCondition(),body.quantity(),body.description().trim(),body.imageUrl(),body.location(),body.donorNote(),id,user.id());
+        if(changed==0)throw new ApiException(HttpStatus.NOT_FOUND,"Resource not found or not owned by you"); return get(id);
+    }
+
     @DeleteMapping("/{id}") public void archive(@PathVariable long id, HttpServletRequest request) { CurrentUser user=sessions.require(AuthController.token(request)); int changed=jdbc.update("UPDATE resources SET status='ARCHIVED' WHERE id=? AND donor_user_id=?",id,user.id()); if(changed==0) throw new ApiException(HttpStatus.NOT_FOUND,"Resource not found or not owned by you"); }
 }
