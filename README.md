@@ -1,112 +1,125 @@
-# Kitab Saathi
-
 <div align="center">
   <img src="docs/kitab-saathi-readme-banner.svg" alt="A book passing forward to another learner" width="100%" />
-</div>
 
-<div align="center">
-  <h3>One resource finished. Another learner begins.</h3>
-  <p>Kitab Saathi is a community-powered shelf for sharing books, stationery, calculators, devices, and the confidence that comes with having the right material at the right time.</p>
-</div>
+  <h1>Kitab Saathi</h1>
+  <p><strong>Pass knowledge forward.</strong></p>
+  <p>A trusted exchange for educational resources that still have a journey left.</p>
 
-<div align="center">
-  <a href="#run-it">Run it</a> · <a href="#what-the-product-does">What it does</a> · <a href="#the-journey">The journey</a> · <a href="#what-is-next">What is next</a>
+  <a href="#run-locally">Run locally</a> ·
+  <a href="#product-surface">Product surface</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#release-readiness">Release readiness</a>
 </div>
 
 <br />
 
-> **Working MVP, still being improved.** The frontend build passes. The backend needs a configured Maven and MySQL environment for full integration verification.
+| Project status | Frontend | Backend | Data |
+| --- | --- | --- | --- |
+| Working MVP · active development | React + Vite build passes | Spring Boot + JDBC | MySQL schema included |
 
-## What the product does
+> Kitab Saathi connects people who have useful learning material with students, schools, colleges, NGOs, and communities who can use it next. It is not a marketplace: the exchange is built around access, trust, and a completed handover.
 
-| Area | Included |
-| --- | --- |
-| **Put a resource back to work** | List a book, notebook, calculator, school bag, or device with its subject, course, condition, quantity, location, and optional story. |
-| **Find the right shelf** | Search by title or subject, filter by category, and receive explainable matches from course, subject, language, category, and available quantity. |
-| **Ask without overbooking** | Publish a wanted list or request a resource. Donor acceptance is protected by a transaction-safe quantity check. |
-| **Close the loop** | Donor and recipient both confirm a handover before it becomes a completed journey. |
-| **Keep the human part** | Recipients can leave a thank-you story, but it is public only with explicit consent. |
-| **Grow as a community** | Approved organizations can publish campaigns, while the impact wall counts actual completed handovers. |
+## The product surface
 
-## The journey
+### A resource has a journey
 
 ```text
-          A donor lists a resource
-                    │
-                    ▼
-          A seeker finds a match
-                    │
-                    ▼
-             A request is sent
-                    │
-                    ▼
-          The donor makes the call
-                    │
-                    ▼
-       Both sides confirm the handover
-                    │
-                    ▼
-          A learning journey is counted
+LISTED  →  REQUESTED  →  ACCEPTED / RESERVED  →  HANDED OVER  →  COMPLETED
+                                                        │
+                                                        └── recipient may share a story
 ```
 
-Only completed handovers affect the public impact numbers. A request is not counted as a donation, and an accepted request is not counted as a completed journey.
+The platform only counts completed handovers in its impact metrics. This keeps the public story tied to real records instead of optimistic counters.
 
-## Built with deliberate constraints
+### Built for four kinds of participation
 
-- Java 17
-- Spring Boot
-- Spring JDBC with explicit SQL
-- MySQL
-- React with Vite
-- Ordinary CSS
-- Gemini API through the Spring Boot backend
+| Participant | What they can do |
+| --- | --- |
+| **Learner** | Browse resources, publish a wanted list, request material, confirm collection, share a thank-you story |
+| **Donor** | List resources, write the story behind a book, review requests, confirm the handover |
+| **Organization** | Apply for verification, publish approved campaigns, share resources at community scale |
+| **Administrator** | Review organizations, inspect activity, manage platform trust and moderation |
 
-The project deliberately avoids JPA/Hibernate, microservices, and a large frontend component framework. The backend uses explicit SQL so a Java learner can follow the path from request to database row and explain it in an interview.
+### Product capabilities
 
-## How the code is arranged
+<table>
+  <tr>
+    <td width="50%"><strong>The shared shelf</strong><br />Searchable listings for textbooks, notebooks, stationery, calculators, bags, devices, and exam material.</td>
+    <td width="50%"><strong>Quantity that holds up</strong><br />Requests are checked and accepted inside a transaction so the last copy cannot be promised twice.</td>
+  </tr>
+  <tr>
+    <td><strong>Matching with reasons</strong><br />Java scores course, subject, language, category, location context, and available quantity.</td>
+    <td><strong>Smart Saathi</strong><br />Gemini can suggest categories and descriptions. Suggestions return for review; they never make eligibility or acceptance decisions.</td>
+  </tr>
+  <tr>
+    <td><strong>Human connection</strong><br />Donors can leave a note behind the book. Recipients can publish a story only after giving consent.</td>
+    <td><strong>Real impact</strong><br />The impact wall, campaigns, and public stories read from completed platform records.</td>
+  </tr>
+</table>
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A[React interface] -->|REST / JSON| B[Spring Boot API]
+  B --> C[(MySQL)]
+  B --> D[Gemini API]
+  B --> E[Session and permission checks]
+```
+
+The code stays intentionally direct: controllers receive requests, services hold business rules, and JDBC DAOs keep SQL visible. There is no JPA/Hibernate layer, no microservice split, and no extra infrastructure hiding the important decisions.
+
+### Technology contract
+
+| Layer | Choice | Why it is here |
+| --- | --- | --- |
+| Interface | React, Vite, ordinary CSS | A responsive product surface without a large UI framework |
+| API | Java 17, Spring Boot | Clear boundaries for authentication and business rules |
+| Persistence | MySQL, Spring JDBC | Explicit queries, constraints, indexes, and transaction control |
+| Assistance | Gemini through the backend | Useful suggestions without exposing the key or delegating trust decisions |
+
+## Repository map
 
 ```text
 kitab-saathi-backend/
-  src/main/java/com/kitabsaathi/
-    auth/          registration, login, sessions
-    resource/      listings and ownership checks
-    request/       requests and quantity-safe acceptance
-    handover/      two-sided completion
-    matching/      explainable Java matching
-    organization/  verification applications
-    campaign/      organization campaigns
-    admin/         protected moderation overview
-    ai/            Smart Saathi / Gemini boundary
-  src/main/resources/
-    application-example.properties
-
-kitab-saathi-frontend/
-  src/main.jsx     React application and user flows
-  src/styles.css   responsive visual system
-
-database/
-  schema.sql       tables, constraints, foreign keys, indexes
-  admin-setup.sql  controlled first-admin provisioning
+├── src/main/java/com/kitabsaathi/
+│   ├── auth/             registration, login, sessions
+│   ├── resource/         listings and ownership checks
+│   ├── request/          requests and quantity-safe acceptance
+│   ├── handover/         two-sided completion
+│   ├── matching/         explainable matching rules
+│   ├── organization/     verification applications
+│   ├── campaign/         approved organization campaigns
+│   ├── admin/            protected overview and review routes
+│   └── ai/               Smart Saathi / Gemini boundary
+├── src/main/resources/   application example configuration
+├── src/test/             backend regression tests
+├── database/
+│   ├── schema.sql        normalized tables and constraints
+│   └── admin-setup.sql   trusted first-admin provisioning
+└── kitab-saathi-frontend/
+    ├── src/main.jsx      React application and user flows
+    └── src/styles.css    responsive visual system
 ```
 
-## Run it
+## Run locally
 
-### Prepare the shelf
+### 1. Create the database
 
-Run [`database/schema.sql`](database/schema.sql) in MySQL. It creates the `kitab_saathi` database and its tables.
+Run [`database/schema.sql`](database/schema.sql) in MySQL. It creates the `kitab_saathi` database, tables, foreign keys, checks, and search indexes.
 
-Copy [`application-example.properties`](kitab-saathi-backend/src/main/resources/application-example.properties) to `application.properties` and set the local database username and password.
+Copy [`application-example.properties`](kitab-saathi-backend/src/main/resources/application-example.properties) to `application.properties` and set the local database credentials. Keep the real file uncommitted.
 
-### Start the API
+### 2. Start the API
 
 ```powershell
 cd kitab-saathi-backend
 mvn spring-boot:run
 ```
 
-The API listens on `http://localhost:8080`.
+The API runs at `http://localhost:8080`.
 
-### Start the interface
+### 3. Start the interface
 
 ```powershell
 cd kitab-saathi-frontend
@@ -114,7 +127,7 @@ npm install
 npm run dev
 ```
 
-The frontend listens on `http://localhost:5173` and uses `http://localhost:8080/api` by default. Set `VITE_API_URL` when the API is hosted elsewhere.
+The interface runs at `http://localhost:5173` and calls `http://localhost:8080/api` by default. Set `VITE_API_URL` when the API has another origin.
 
 For a production bundle:
 
@@ -122,9 +135,9 @@ For a production bundle:
 npm run build
 ```
 
-## The API at a glance
+## API entry points
 
-Public endpoints include:
+Public:
 
 ```text
 GET  /api/resources
@@ -134,7 +147,7 @@ GET  /api/public/impact
 GET  /api/public/stories
 ```
 
-Authenticated endpoints use `Authorization: Bearer <session-token>`:
+Authenticated with `Authorization: Bearer <session-token>`:
 
 ```text
 POST /api/auth/register
@@ -148,47 +161,44 @@ POST /api/handovers/{id}/confirm
 POST /api/ai/suggest
 ```
 
-## Decisions that protect the exchange
+## Trust and security decisions
 
-- Passwords are stored as BCrypt hashes, never as plain text.
-- Admin access is not available through public registration.
-- Resource ownership is checked by the backend.
-- Request acceptance locks the resource row and guards the available quantity.
-- Stories become public only when the recipient gives consent.
-- Gemini suggestions are returned for review; Gemini never accepts requests or decides eligibility.
-- Database credentials and API keys stay outside committed configuration.
+- Passwords are BCrypt-hashed before storage.
+- Public signup always creates a regular user; admin access is provisioned separately.
+- Backend ownership checks protect profiles, listings, requests, and handovers.
+- Resource acceptance locks the row and guards `available_quantity`.
+- Duplicate active requests are rejected.
+- Stories are public only when the recipient explicitly consents.
+- Gemini keys stay on the backend and failures leave the core product usable.
+- Database credentials stay outside committed source code.
 
-## What has been checked
+## Release readiness
 
-The frontend production build currently passes:
+### Verified in this repository
 
-```text
-vite build — passed
-```
+- Frontend production build passes with `npm run build`.
+- MySQL schema includes foreign keys, checks, timestamps, and search indexes.
+- Authentication uses BCrypt and database-backed sessions.
+- Request acceptance has a transaction boundary and quantity guard.
+- Impact counts are based on completed records.
+- Admin and organization routes require backend permission checks.
 
-Run the lightweight project check with:
+### Still required before a production launch
 
-```powershell
-./scripts/verify.ps1
-```
+- Run the Spring Boot test suite with Maven and a live MySQL instance.
+- Test the complete two-account flow: list → request → accept → confirm → story.
+- Replace browser-storage sessions with secure cookies and CSRF protection.
+- Replace image URLs with controlled image storage and moderation.
+- Change local CORS to the deployed frontend origin.
+- Configure and verify Gemini with a real key and rate/error handling.
 
-See [`QA-CHECKLIST.md`](QA-CHECKLIST.md) for the remaining environment-dependent checks. The backend needs Maven and a configured MySQL instance for its test suite and full request-to-handover verification.
+See [`QA-CHECKLIST.md`](QA-CHECKLIST.md) for the current checklist and [`RELEASE.md`](RELEASE.md) for the handoff notes.
 
-## What is next
+## Credits
 
-This is a working base, not a claim that the product is finished. The next improvements are:
-
-1. Run backend tests against MySQL and verify the full two-account handover flow.
-2. Replace browser storage sessions with secure cookie sessions and CSRF protection before launch.
-3. Add image upload storage rather than relying on image URLs.
-4. Complete moderation screens for reports and organization review.
-5. Add deployment configuration and production-origin CORS settings.
+- Product, implementation, and Kitab Saathi banner artwork: this repository.
+- Interface typefaces: [DM Sans](https://fonts.google.com/specimen/DM+Sans) and [Fraunces](https://fonts.google.com/specimen/Fraunces), served from Google Fonts during development.
 
 ## License
 
-No license has been selected yet. Treat the repository as all-rights-reserved until the project owner adds one.
-
----
-
-README visual and copy cleanup was guided by [Unslop](https://github.com/heydamir/unslop), adapted under CC BY 4.0.
-
+No license has been selected yet. Until the project owner adds one, treat the repository as all-rights-reserved.
