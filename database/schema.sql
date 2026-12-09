@@ -12,6 +12,14 @@ CREATE TABLE users (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
+CREATE TABLE sessions (
+  token CHAR(36) PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  expires_at TIMESTAMP NOT NULL,
+  CONSTRAINT fk_session_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_sessions_expiry (expires_at)
+);
+
 CREATE TABLE organizations (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
   owner_user_id BIGINT NOT NULL UNIQUE,
