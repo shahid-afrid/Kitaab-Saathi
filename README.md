@@ -199,6 +199,16 @@ See [`QA-CHECKLIST.md`](QA-CHECKLIST.md) for the current checklist and [`RELEASE
 - Product, implementation, and Kitab Saathi banner artwork: this repository.
 - Interface typefaces: [DM Sans](https://fonts.google.com/specimen/DM+Sans) and [Fraunces](https://fonts.google.com/specimen/Fraunces), served from Google Fonts during development.
 
-## License
+## Ownership & license
 
-No license has been selected yet. Until the project owner adds one, treat the repository as all-rights-reserved.
+Copyright © 2026 **S. Md. Shahid Afrid**. All rights reserved.
+
+No open-source license has been selected yet. Until the project owner adds one, treat the repository as all-rights-reserved.
+
+<br />
+
+<div align="center">
+  <sub>Developed with <span aria-label="love">♥</span> by <strong>S. Md. Shahid Afrid</strong></sub>
+  <br />
+  <sub>Built to help one learner open the next chapter for another.</sub>
+</div>
