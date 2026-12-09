@@ -1,0 +1,24 @@
+<svg width="1200" height="340" viewBox="0 0 1200 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="340" fill="#16332D"/>
+  <path d="M0 288C176 246 312 275 475 255C650 233 820 260 1200 210V340H0V288Z" fill="#1E4C40"/>
+  <path d="M0 312C185 272 322 307 516 280C716 251 901 286 1200 238V340H0V312Z" fill="#277A65" opacity=".55"/>
+  <g transform="translate(744 42) rotate(7)">
+    <rect width="176" height="235" fill="#E6A85D"/>
+    <rect x="18" y="18" width="140" height="199" stroke="#633C1E" stroke-width="2"/>
+    <text x="32" y="70" fill="#633C1E" font-family="Georgia,serif" font-size="20">A book</text>
+    <text x="32" y="99" fill="#633C1E" font-family="Georgia,serif" font-size="20">can begin</text>
+    <text x="32" y="128" fill="#633C1E" font-family="Georgia,serif" font-size="20">again.</text>
+  </g>
+  <g transform="translate(862 72) rotate(-9)">
+    <rect width="176" height="235" fill="#F7F1DF"/>
+    <rect x="18" y="18" width="140" height="199" stroke="#16332D" stroke-width="2"/>
+    <text x="32" y="70" fill="#16332D" font-family="Georgia,serif" font-size="20">Pass</text>
+    <text x="32" y="99" fill="#16332D" font-family="Georgia,serif" font-size="20">knowledge</text>
+    <text x="32" y="128" fill="#16332D" font-family="Georgia,serif" font-size="20">forward.</text>
+  </g>
+  <path d="M620 176C676 150 713 144 758 150" stroke="#E6A85D" stroke-width="5" stroke-linecap="round"/>
+  <path d="M748 136L770 150L746 165" stroke="#E6A85D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="72" y="104" fill="#9FD2B8" font-family="Arial,sans-serif" font-size="14" letter-spacing="3">KITAB SAATHI</text>
+  <text x="70" y="165" fill="#F6F5EF" font-family="Georgia,serif" font-size="58">A shared shelf</text>
+  <text x="74" y="208" fill="#D7E4DB" font-family="Arial,sans-serif" font-size="20">where one learner’s resource becomes another learner’s start.</text>
+</svg>

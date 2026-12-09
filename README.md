@@ -1,42 +1,57 @@
 # Kitab Saathi
 
-### Pass knowledge forward
+<div align="center">
+  <img src="docs/kitab-saathi-readme-banner.svg" alt="A book passing forward to another learner" width="100%" />
+</div>
 
-Kitab Saathi helps people put useful learning resources back into circulation. A student can list a textbook, notebook, calculator, or device; another student can find it, request it, and complete a handover.
+<div align="center">
+  <h3>One resource finished. Another learner begins.</h3>
+  <p>Kitab Saathi is a community-powered shelf for sharing books, stationery, calculators, devices, and the confidence that comes with having the right material at the right time.</p>
+</div>
 
-The product is built around a simple idea: a resource that finished one learner's journey can begin another's.
+<div align="center">
+  <a href="#run-it">Run it</a> · <a href="#what-the-product-does">What it does</a> · <a href="#the-journey">The journey</a> · <a href="#what-is-next">What is next</a>
+</div>
 
-> **Current state:** working MVP under active improvement. The React frontend builds successfully; backend integration still needs a configured Maven and MySQL environment before production deployment.
+<br />
 
-## What is here
+> **Working MVP, still being improved.** The frontend build passes. The backend needs a configured Maven and MySQL environment for full integration verification.
+
+## What the product does
 
 | Area | Included |
 | --- | --- |
-| Accounts | Registration, login, BCrypt password hashing, database-backed sessions, profiles |
-| Resource shelf | Listings, search, category filters, ownership checks, availability quantities |
-| Requests | Wanted lists, resource requests, donor decisions, duplicate-request protection |
-| Handover | Donor and recipient confirmation, completion state, contribution history |
-| Community | Consent-controlled stories, public impact numbers, active organization campaigns |
-| Matching | Java scoring by course, subject, language, category, quantity, and location context |
-| Organizations | Registration, verification workflow, campaign publishing |
-| Administration | Protected overview metrics and organization review endpoints |
-| Smart Saathi | Backend-only Gemini integration with review-before-save suggestions and graceful fallback |
+| **Put a resource back to work** | List a book, notebook, calculator, school bag, or device with its subject, course, condition, quantity, location, and optional story. |
+| **Find the right shelf** | Search by title or subject, filter by category, and receive explainable matches from course, subject, language, category, and available quantity. |
+| **Ask without overbooking** | Publish a wanted list or request a resource. Donor acceptance is protected by a transaction-safe quantity check. |
+| **Close the loop** | Donor and recipient both confirm a handover before it becomes a completed journey. |
+| **Keep the human part** | Recipients can leave a thank-you story, but it is public only with explicit consent. |
+| **Grow as a community** | Approved organizations can publish campaigns, while the impact wall counts actual completed handovers. |
 
-## The experience
+## The journey
 
 ```text
-List a resource  →  Find a match  →  Request it
-                                      ↓
-                         Donor accepts or rejects
-                                      ↓
-                 Both sides confirm the handover
-                                      ↓
-                     A learning journey is recorded
+          A donor lists a resource
+                    │
+                    ▼
+          A seeker finds a match
+                    │
+                    ▼
+             A request is sent
+                    │
+                    ▼
+          The donor makes the call
+                    │
+                    ▼
+       Both sides confirm the handover
+                    │
+                    ▼
+          A learning journey is counted
 ```
 
 Only completed handovers affect the public impact numbers. A request is not counted as a donation, and an accepted request is not counted as a completed journey.
 
-## Technology
+## Built with deliberate constraints
 
 - Java 17
 - Spring Boot
@@ -46,9 +61,9 @@ Only completed handovers affect the public impact numbers. A request is not coun
 - Ordinary CSS
 - Gemini API through the Spring Boot backend
 
-The project deliberately avoids JPA/Hibernate, microservices, and a large frontend component framework. The code is intended to stay readable for a Java learner explaining it in an interview.
+The project deliberately avoids JPA/Hibernate, microservices, and a large frontend component framework. The backend uses explicit SQL so a Java learner can follow the path from request to database row and explain it in an interview.
 
-## Repository map
+## How the code is arranged
 
 ```text
 kitab-saathi-backend/
@@ -74,15 +89,15 @@ database/
   admin-setup.sql  controlled first-admin provisioning
 ```
 
-## Run locally
+## Run it
 
-### 1. Prepare MySQL
+### Prepare the shelf
 
 Run [`database/schema.sql`](database/schema.sql) in MySQL. It creates the `kitab_saathi` database and its tables.
 
 Copy [`application-example.properties`](kitab-saathi-backend/src/main/resources/application-example.properties) to `application.properties` and set the local database username and password.
 
-### 2. Start the backend
+### Start the API
 
 ```powershell
 cd kitab-saathi-backend
@@ -91,7 +106,7 @@ mvn spring-boot:run
 
 The API listens on `http://localhost:8080`.
 
-### 3. Start the frontend
+### Start the interface
 
 ```powershell
 cd kitab-saathi-frontend
@@ -107,7 +122,7 @@ For a production bundle:
 npm run build
 ```
 
-## API shape
+## The API at a glance
 
 Public endpoints include:
 
@@ -133,7 +148,7 @@ POST /api/handovers/{id}/confirm
 POST /api/ai/suggest
 ```
 
-## Safety decisions
+## Decisions that protect the exchange
 
 - Passwords are stored as BCrypt hashes, never as plain text.
 - Admin access is not available through public registration.
@@ -143,7 +158,7 @@ POST /api/ai/suggest
 - Gemini suggestions are returned for review; Gemini never accepts requests or decides eligibility.
 - Database credentials and API keys stay outside committed configuration.
 
-## Verification
+## What has been checked
 
 The frontend production build currently passes:
 
@@ -159,9 +174,9 @@ Run the lightweight project check with:
 
 See [`QA-CHECKLIST.md`](QA-CHECKLIST.md) for the remaining environment-dependent checks. The backend needs Maven and a configured MySQL instance for its test suite and full request-to-handover verification.
 
-## Roadmap
+## What is next
 
-This is an honest working base, not a claim of final product completion. The next improvements should include:
+This is a working base, not a claim that the product is finished. The next improvements are:
 
 1. Run backend tests against MySQL and verify the full two-account handover flow.
 2. Replace browser storage sessions with secure cookie sessions and CSRF protection before launch.
